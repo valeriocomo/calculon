@@ -21,7 +21,7 @@ Want to fix a bug or add a feature? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-<!-- e.g. MIT, see LICENSE -->
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## Why this name?
 
