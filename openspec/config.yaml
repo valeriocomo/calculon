@@ -24,15 +24,14 @@ context: |
 
   Out of scope until specified: authentication, offline mode.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+# Per-artifact rules
+rules:
+  specs:
+    - Every scenario must be concrete and verifiable, so it can map to an e2e or unit test
+  tasks:
+    - Every feature must include tasks for unit tests (Vitest) covering every service, pure function and component with logic
+    - Every feature with user-facing flows must include tasks for e2e tests (Playwright) covering those flows
+    - Test tasks come before the final verification task, not as an afterthought
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
