@@ -76,7 +76,15 @@ gcloud iam service-accounts add-iam-policy-binding "${SA_EMAIL}" \
   --role="roles/iam.workloadIdentityUser" \
   --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${GITHUB_REPO}"
 
-# 5. Value for GCP_WORKLOAD_IDENTITY_PROVIDER
+# 5. Let the service account start builds that run as the backend's
+#    runtime service account (granted on that account only, not project-wide)
+gcloud iam service-accounts add-iam-policy-binding \
+  "firebase-app-hosting-compute@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --project="${PROJECT_ID}" \
+  --role="roles/iam.serviceAccountUser" \
+  --member="serviceAccount:${SA_EMAIL}"
+
+# 6. Value for GCP_WORKLOAD_IDENTITY_PROVIDER
 gcloud iam workload-identity-pools providers describe "calculon" \
   --project="${PROJECT_ID}" \
   --location="global" \
@@ -88,13 +96,14 @@ The attribute condition means only workflows from this repository, running on `m
 
 ## Service account permissions
 
-The service account gets only what `firebase apphosting:rollouts:create` needs, and nothing on the app's runtime or data:
+The service account gets only what `firebase apphosting:rollouts:create` needs, and no access to the app's data:
 
-| Role                                                                               | Why                                                                                                                                     |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Firebase App Hosting Developer (`roles/firebaseapphosting.developer`)              | Read the backend, create builds and rollouts. Unlike Firebase App Hosting Admin, it cannot create or delete backends or manage domains. |
-| Developer Connect Read Token Accessor (`roles/developerconnect.readTokenAccessor`) | The CLI reads the backend's repository link and gets a read-only GitHub token to resolve the commit.                                    |
-| Service Usage Consumer (`roles/serviceusage.serviceUsageConsumer`)                 | The CLI checks that the App Hosting API is enabled before deploying.                                                                    |
+| Role                                                                                          | Why                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Firebase App Hosting Developer (`roles/firebaseapphosting.developer`)                         | Read the backend, create builds and rollouts. Unlike Firebase App Hosting Admin, it cannot create or delete backends or manage domains.                                 |
+| Developer Connect Read Token Accessor (`roles/developerconnect.readTokenAccessor`)            | The CLI reads the backend's repository link and gets a read-only GitHub token to resolve the commit.                                                                    |
+| Service Usage Consumer (`roles/serviceusage.serviceUsageConsumer`)                            | The CLI checks that the App Hosting API is enabled before deploying.                                                                                                    |
+| Service Account User (`roles/iam.serviceAccountUser`), on `firebase-app-hosting-compute` only | Builds and rollouts run as the backend's runtime service account, so creating them needs `iam.serviceAccounts.actAs` on it. Without it the rollout fails with HTTP 403. |
 
 Firebase App Hosting Admin (`roles/firebaseapphosting.admin`) also works in place of the Developer role, but grants more than the deploy needs. If you deploy with `--git-branch` instead of `--git-commit`, the CLI also lists branches, which needs `roles/developerconnect.user`.
 
