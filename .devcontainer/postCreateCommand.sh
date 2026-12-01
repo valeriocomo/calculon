@@ -4,8 +4,9 @@ set -euo pipefail
 # Dipendenze del progetto
 npm install
 
-# Chromium (e librerie di sistema necessarie) per Playwright MCP e DevTools
-npx --yes playwright install --with-deps chromium
+# Browser Playwright (e librerie di sistema necessarie) per i test e2e,
+# Playwright MCP e DevTools (che usano Chromium)
+npx --yes playwright install --with-deps
 
 # Firebase CLI (stessa major usata dal workflow di deploy e dal server MCP)
 npm install --global firebase-tools@15
