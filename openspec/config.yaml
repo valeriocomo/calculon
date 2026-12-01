@@ -28,6 +28,12 @@ context: |
 rules:
   specs:
     - Every scenario must be concrete and verifiable, so it can map to an e2e or unit test
+  design:
+    - The app is an Angular web app with SSR (server-side rendering + hydration); every design must be SSR-safe
+    - No direct access to browser globals (window, document, localStorage, navigator) outside afterNextRender/afterEveryRender or a platform check; wrap browser-only APIs in injectable services
+    - Server-rendered and client-hydrated HTML must match; avoid output that differs between server and browser (e.g. random values, current time)
+    - Calculations run in the browser; the server only renders pages
+    - Every design must state which parts run on the server and which only in the browser
   tasks:
     - Every feature must include tasks for unit tests (Vitest) covering every service, pure function and component with logic
     - Every feature with user-facing flows must include tasks for e2e tests (Playwright) covering those flows
