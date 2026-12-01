@@ -3,6 +3,24 @@
     "angular-cli": {
       "command": "npx",
       "args": ["-y", "@angular/cli", "mcp"]
+    },
+    "playwright": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "CHROME=$(ls -d \"$HOME\"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -1) && exec npx -y @playwright/mcp@latest --headless --no-sandbox --isolated --executable-path \"$CHROME\""
+      ]
+    },
+    "chrome-devtools": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "CHROME=$(ls -d \"$HOME\"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome | tail -1) && exec npx -y chrome-devtools-mcp@latest --headless --isolated --executablePath \"$CHROME\" --chrome-arg=--no-sandbox"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
     }
   }
 }
