@@ -11,7 +11,7 @@ npx --yes playwright install --with-deps chromium
 npm install --global firebase-tools@15
 
 # OpenSpec CLI (spec-driven development)
-npm install --global @fission-ai/openspec@2
+npm install --global @fission-ai/openspec@2.2.0
 
 # Google Cloud CLI dal repository APT ufficiale di Google
 # Docs: https://cloud.google.com/sdk/docs/install#deb
