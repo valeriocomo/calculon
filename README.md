@@ -15,6 +15,10 @@ ng serve
 
 Open `http://localhost:4200/`. The app reloads automatically whenever you change a source file.
 
+## Deploy
+
+Every push to `main` is tested, built and deployed to Firebase App Hosting by GitHub Actions. See [DEPLOY.md](DEPLOY.md) for how it works and how to set it up.
+
 ## Contributing
 
 Want to fix a bug or add a feature? Read [CONTRIBUTING.md](CONTRIBUTING.md).

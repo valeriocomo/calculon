@@ -1,0 +1,82 @@
+# CI/CD: verify the app and roll it out to Firebase App Hosting.
+# Setup and required GitHub variables: see DEPLOY.md.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege for every job:
+# - contents: read  -> check out the code
+# - id-token: write -> mint the OIDC token used by Workload Identity Federation
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ci:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # package.json declares no "engines" field, so use the current Active LTS
+      # (Node 26), which also matches the "nodejs26" runtime in apphosting.yaml.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # No lint step: package.json has no "lint" script.
+
+      - name: Unit tests (Vitest, headless)
+        run: npm test -- --watch=false
+
+      - name: Build (production, SSR)
+        run: npm run build
+
+  deploy:
+    name: Roll out to Firebase App Hosting
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One deploy at a time; a running deploy is never cancelled.
+    concurrency:
+      group: firebase-apphosting-production
+      cancel-in-progress: false
+    steps:
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.FIREBASE_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@15
+
+      # Deploy the exact commit the "ci" job verified, not whatever is at the
+      # head of main by now. The command waits for the build and rollout to
+      # finish and exits non-zero if either fails.
+      - name: Create rollout
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_BACKEND_ID: ${{ vars.FIREBASE_BACKEND_ID }}
+        run: |
+          firebase apphosting:rollouts:create "$FIREBASE_BACKEND_ID" \
+            --project "$FIREBASE_PROJECT_ID" \
+            --git-commit "$GITHUB_SHA" \
+            --force \
+            --non-interactive
