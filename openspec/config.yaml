@@ -1,0 +1,47 @@
+schema: spec-driven
+
+# Project context
+# Only constraints an agent cannot infer by reading the code.
+context: |
+  Product: Calculon is an aggregator of calculators (e.g. mortgage interest,
+  compound interest) for non-technical users. It must be fully usable on
+  desktop, tablet and mobile.
+
+  Languages: the UI supports English (default and fallback) and Italian.
+  Every user-facing text must be translatable and available in both languages.
+  OpenSpec artifacts, identifiers, file names and commit messages are in English.
+
+  Accessibility (non-negotiable): every UI must pass all AXE checks and meet
+  WCAG 2.2 AA (contrast, visible and managed focus, correct ARIA, full keyboard
+  navigation). Every spec that introduces UI must include at least one
+  accessibility scenario.
+
+  Browser support: latest 2 versions of Chrome, Firefox, Safari and Edge;
+  responsive layout from 320px width upwards.
+
+  Infrastructure: the app runs on Firebase App Hosting with a single instance;
+  avoid solutions that require state shared across instances or background jobs.
+
+  Out of scope until specified: authentication, offline mode.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

@@ -10,6 +10,9 @@ npx --yes playwright install --with-deps chromium
 # Firebase CLI (stessa major usata dal workflow di deploy e dal server MCP)
 npm install --global firebase-tools@15
 
+# OpenSpec CLI (spec-driven development)
+npm install --global @fission-ai/openspec@2
+
 # Google Cloud CLI dal repository APT ufficiale di Google
 # Docs: https://cloud.google.com/sdk/docs/install#deb
 sudo apt-get update
