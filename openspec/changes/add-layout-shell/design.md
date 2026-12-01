@@ -4,7 +4,7 @@
 
 See proposal.md - Why. The app is an Angular 22 SSR app with every route prerendered (`app.routes.server.ts`: `'**'` → `RenderMode.Prerender`), styled with Tailwind v4. This change starts from the state left by its prerequisites:
 
-- `add-i18n-foundation`: routes `''` → redirect `/en` and `':lang'` (with a guard that validates the language); a runtime translation library usable from templates and TypeScript; a `LanguageSwitcher` component; a minimal translated page as the `:lang` child, replacing the Angular placeholder.
+- `add-i18n-foundation`: server middleware that redirects unprefixed URLs to a negotiated language; the `':lang'` route (`canMatch` guard, dictionary resolver) with children `''` → `RootPage` and `'**'` → `NotFoundPage` (404); the `I18n` service (`lang` signal, `translate()`), the `t` pipe and typed `TranslationKey`s, so a key missing in either language is a compile error; a `LanguageSwitcher` component placed on `RootPage` and `NotFoundPage`.
 - `add-theming`: semantic color tokens in `@theme` (e.g. `surface`, `surface-raised`, `text`, `text-muted`, `accent`, `focus`, `border`) meeting AA in light and dark; a pre-paint script setting `html[data-theme]`; `ThemeService`; a `ThemeToggle` component (System / Light / Dark radio group).
 
 Requirements are in `specs/app-shell`, `specs/calculator-catalog` and `specs/home-page`.
@@ -26,12 +26,15 @@ Requirements are in `specs/app-shell`, `specs/calculator-catalog` and `specs/hom
 ### 1. Layout is a routed parent under `:lang`
 
 ```
-''      -> redirect 'en'                         (add-i18n-foundation)
-':lang' -> (lang guard)                          (add-i18n-foundation)
+(unprefixed URLs: 302 by server middleware)      (add-i18n-foundation)
+':lang' -> (canMatch guard, dictionary resolver) (add-i18n-foundation)
    ''   -> Layout                                (this change, eager)
       children:
-        ''  -> Home        (loadComponent, title key 'home.title')
+        ''   -> Home          (loadComponent, title key 'home.title';
+                               was RootPage)
         <future calculators, loadComponent, title key per page>
+        '**' -> NotFoundPage  (from add-i18n-foundation, moved under
+                               Layout, title key 'notFound.title')
 ```
 
 `App` keeps its bare `<router-outlet>`. `Layout` is loaded eagerly because it renders on every page, while children are lazy. Making the shell a route, rather than putting it in `App`, lets a future page skip the shell by living outside this subtree.
@@ -82,7 +85,7 @@ An `afterNextRender`-gated listener on `Router.events` skips the first `Navigati
 
 ### 6. Document title
 
-A custom `TitleStrategy` reads each route's `title` as a translation key, translates it with the i18n library and sets `<key text> - Calculon`, or just `Calculon` for the home route. It also re-applies the title when the active language changes. It runs on the server (the prerendered `<title>` is correct) and in the browser.
+A custom `TitleStrategy` reads each route's `title` as a `TranslationKey`, translates it with `I18n.translate()` and sets `<key text> - Calculon`, or just `Calculon` for the home route. It also re-applies the title when the `I18n.lang` signal changes. It runs on the server (the prerendered `<title>` is correct) and in the browser.
 
 ### 7. Skip link and wordmark
 
@@ -106,12 +109,12 @@ The wordmark is an inline SVG component using `fill="currentColor"`, wrapped in 
 - [The catalog nav is rendered twice (sidebar and dialog)] → Both instances are cheap, and only one is exposed at a time. Expanded state isn't shared between them, which is acceptable because the URL seeds both.
 - [`<dialog>` focus return conflicts with the focus move after navigation] → Close the drawer first, then move focus in the navigation handler. An e2e test covers it.
 - [The production catalog is empty, but several scenarios need a calculator page] → Unit tests provide a populated catalog through the injection token. For e2e, an `e2e` build configuration uses `fileReplacements` to swap in a fixture catalog plus fixture child routes (two dummy calculator pages with an `h1`). Production builds never include them.
-- [Translation strings missing in Italian] → A unit test asserts that every key used by the shell exists in both language files.
+- [Translation strings missing in Italian] → Already prevented by `add-i18n-foundation`: the `it` dictionary must match the `Dictionary` type and keys are typed, so a missing or misspelled key fails the build.
 - [Sticky sidebar plus a long catalog on short screens] → The sidebar gets its own `overflow-y:auto` and a max height equal to the viewport minus the header.
 
 ## Migration Plan
 
-No data or deployment migration. The minimal page from `add-i18n-foundation` becomes `Home`, and the switcher and toggle move from it into the shell. Rollback means reverting the change; the prerequisites keep working on their own.
+No data or deployment migration. `RootPage` from `add-i18n-foundation` becomes `Home`, `NotFoundPage` moves under `Layout`, and the switcher and toggle move from those pages into the shell. Rollback means reverting the change; the prerequisites keep working on their own.
 
 ## Open Questions
 
