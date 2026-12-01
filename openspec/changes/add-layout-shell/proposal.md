@@ -13,11 +13,11 @@ Calculon has no user-facing structure yet: the root component still renders the 
 - Add a skip link, landmarks, focus moved to the page heading after in-app navigation, and a translated document title for every page (`<Page> - Calculon`).
 - Add an SVG wordmark that follows the theme colors.
 - Turn the minimal page introduced by `add-i18n-foundation` into the lazy-loaded welcome `Home` child, and move the language switcher and theme toggle from that page into the shell.
-- Re-enable the AXE e2e test on the home page and extend it to the shell in both color schemes and at mobile and desktop widths.
+- Extend the AXE e2e test (re-enabled by `add-i18n-foundation`) to the shell in both color schemes and at mobile and desktop widths.
 
 Prerequisites (must be implemented first):
 
-- `add-i18n-foundation`: `:lang` parent route, `''` redirect to `/en`, runtime translation, `LanguageSwitcher` component, replacement of the Angular placeholder with a minimal page.
+- `add-i18n-foundation`: `:lang` parent route with a not-found child, server-side language negotiation for unprefixed URLs, typed translation service and `t` pipe, `LanguageSwitcher` component, replacement of the Angular placeholder with a minimal root page, re-enabled AXE test.
 - `add-theming`: semantic color tokens (AA in light and dark), pre-paint theme script, `ThemeService`, `ThemeToggle` component (System / Light / Dark).
 
 ## Capabilities
@@ -34,7 +34,7 @@ None.
 
 ## Impact
 
-- Code: `src/app/app.routes.ts` (children of `:lang`), new `layout`, `catalog` and `home` feature folders, a custom `TitleStrategy` provider in `src/app/app.config.ts`, translation keys for every new string in the English and Italian files.
-- Tests: new Vitest unit tests for the catalog registry, catalog navigation, layout, title strategy and focus handling; new and re-enabled Playwright e2e tests, including AXE checks.
-- Dependencies: no new packages; relies on the i18n library chosen in `add-i18n-foundation` and on the tokens from `add-theming`.
+- Code: `src/app/app.routes.ts` (children of `:lang`), new `layout`, `catalog` and `home` feature folders, a custom `TitleStrategy` provider in `src/app/app.config.ts`, new keys in the typed `en` and `it` dictionaries.
+- Tests: new Vitest unit tests for the catalog registry, catalog navigation, layout, title strategy and focus handling; new and extended Playwright e2e tests, including AXE checks.
+- Dependencies: no new packages; relies on the translation service from `add-i18n-foundation` and on the tokens from `add-theming`.
 - SSR: the shell is prerendered; drawer interaction and focus management run only in the browser.
