@@ -2,6 +2,9 @@
 # Documentazione: https://firebase.google.com/docs/app-hosting/configure
 
 runConfig:
+  # Versione di Node.js usata a runtime
+  runtime: nodejs26
+
   # Risorse per istanza Cloud Run
   cpu: 1
   memoryMiB: 512
@@ -9,7 +12,7 @@ runConfig:
   # Con 0 risparmi (scala a zero) ma accetti un cold start sulla prima richiesta.
   # Metti 1 se vuoi eliminare i cold start in produzione.
   minInstances: 0
-  maxInstances: 10
+  maxInstances: 1
 
   # Richieste simultanee gestite da ogni istanza
   concurrency: 80
