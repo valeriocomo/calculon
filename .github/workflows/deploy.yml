@@ -50,6 +50,12 @@ jobs:
 
       - name: Build (production, SSR)
         run: npm run build
+        
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: E2E tests (Playwright)
+        run: npm run e2e -- --configuration production        
 
   deploy:
     name: Roll out to Firebase App Hosting

@@ -1,0 +1,52 @@
+schema: spec-driven
+
+# Project context
+# Only constraints an agent cannot infer by reading the code.
+context: |
+  Product: Calculon is an aggregator of calculators (e.g. mortgage interest,
+  compound interest) for non-technical users. It must be fully usable on
+  desktop, tablet and mobile.
+
+  Languages: the UI supports English (default and fallback) and Italian.
+  Every user-facing text must be translatable and available in both languages.
+  OpenSpec artifacts, identifiers, file names and commit messages are in English.
+
+  Accessibility (non-negotiable): every UI must pass all AXE checks and meet
+  WCAG 2.2 AA (contrast, visible and managed focus, correct ARIA, full keyboard
+  navigation). Every spec that introduces UI must include at least one
+  accessibility scenario.
+
+  Browser support: latest 2 versions of Chrome, Firefox, Safari and Edge;
+  responsive layout from 320px width upwards.
+
+  Infrastructure: the app runs on Firebase App Hosting with a single instance;
+  avoid solutions that require state shared across instances or background jobs.
+
+  Out of scope until specified: authentication, offline mode.
+
+# Per-artifact rules
+rules:
+  specs:
+    - Every scenario must be concrete and verifiable, so it can map to an e2e or unit test
+  design:
+    - The app is an Angular web app with SSR (server-side rendering + hydration); every design must be SSR-safe
+    - No direct access to browser globals (window, document, localStorage, navigator) outside afterNextRender/afterEveryRender or a platform check; wrap browser-only APIs in injectable services
+    - Server-rendered and client-hydrated HTML must match; avoid output that differs between server and browser (e.g. random values, current time)
+    - Calculations run in the browser; the server only renders pages
+    - Every design must state which parts run on the server and which only in the browser
+  tasks:
+    - Every feature must include tasks for unit tests (Vitest) covering every service, pure function and component with logic
+    - Every feature with user-facing flows must include tasks for e2e tests (Playwright) covering those flows
+    - Test tasks come before the final verification task, not as an afterthought
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
