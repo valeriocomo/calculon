@@ -6,19 +6,28 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Pull requests into main only run "ci". Its "Test and build" check is
+  # required by the "protect-main" ruleset before a pull request can merge.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
-# Least privilege for every job:
-# - contents: read  -> check out the code
-# - id-token: write -> mint the OIDC token used by Workload Identity Federation
+# Least privilege by default: check out the code and nothing else.
+# Only the deploy job is granted more (see below).
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   ci:
+    # This name is the status check required by the "protect-main" ruleset:
+    # renaming the job means updating the ruleset too.
     name: Test and build
     runs-on: ubuntu-latest
+    # A new push to a pull request cancels its previous, now outdated, run.
+    # Runs on main are grouped by commit, so they never cancel each other.
+    concurrency:
+      group: ci-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,8 +54,14 @@ jobs:
   deploy:
     name: Roll out to Firebase App Hosting
     needs: ci
-    if: github.ref == 'refs/heads/main'
+    # Never deploy from a pull request, only from main itself.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # id-token: write mints the OIDC token used by Workload Identity Federation.
+    # It is granted only here, never to code running for a pull request.
+    permissions:
+      contents: read
+      id-token: write
     # One deploy at a time; a running deploy is never cancelled.
     concurrency:
       group: firebase-apphosting-production

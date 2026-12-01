@@ -2,7 +2,7 @@
 
 The app is deployed to [Firebase App Hosting](https://firebase.google.com/docs/app-hosting) by the [Deploy workflow](.github/workflows/deploy.yml):
 
-1. On every push to `main` (or a manual run from the **Actions** tab), the `ci` job installs dependencies, runs the unit tests and builds the app.
+1. On every push to `main`, every pull request into `main` (or a manual run from the **Actions** tab), the `ci` job (check name: **Test and build**) installs dependencies, runs the unit tests and builds the app.
 2. If `ci` succeeds and the run is on `main`, the `deploy` job authenticates to Google Cloud with Workload Identity Federation (no service account keys) and runs:
 
    ```bash
@@ -11,7 +11,9 @@ The app is deployed to [Firebase App Hosting](https://firebase.google.com/docs/a
 
    App Hosting then builds that exact commit from the connected GitHub repository, using [`apphosting.yaml`](apphosting.yaml). The job waits for the rollout and fails if it fails. Deploys never run in parallel, and a running deploy is never cancelled.
 
-A manual run on a branch other than `main` only runs `ci`.
+A pull request, or a manual run on a branch other than `main`, only runs `ci`.
+
+`main` is protected by the **protect-main** ruleset (Settings → Rules → Rulesets): changes land only through a pull request, and the **Test and build** check must pass before it can merge. Force pushes and deleting `main` are blocked.
 
 ## GitHub repository variables
 
