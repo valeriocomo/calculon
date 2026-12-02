@@ -2,18 +2,18 @@ import { expect, test } from './fixtures';
 
 test.describe('App shell', () => {
   test('loads the home page', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/en');
 
     await expect(page).toHaveTitle('Calculon');
   });
 
-  // FIXME: the Angular placeholder in app.html fails color-contrast.
-  // Re-enable (test.fixme -> test) when the app layout replaces it.
-  test.fixme('has no WCAG 2.2 AA violations on the home page', async ({ page, makeAxeBuilder }) => {
-    await page.goto('/');
+  for (const path of ['/en', '/it', '/en/does-not-exist', '/it/does-not-exist']) {
+    test(`has no WCAG 2.2 AA violations on ${path}`, async ({ page, makeAxeBuilder }) => {
+      await page.goto(path);
 
-    const results = await makeAxeBuilder().analyze();
+      const results = await makeAxeBuilder().analyze();
 
-    expect(results.violations).toEqual([]);
-  });
+      expect(results.violations).toEqual([]);
+    });
+  }
 });

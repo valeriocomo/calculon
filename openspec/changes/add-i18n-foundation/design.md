@@ -27,7 +27,7 @@ src/app/i18n/
   dictionaries/it.ts export const it: Dictionary = { ... }
   keys.ts            type TranslationKey = dotted paths of Dictionary leaves
   i18n.ts            I18n service
-  translate.pipe.ts  `t` pipe (impure: false, reads the lang signal)
+  translate.pipe.ts  `t` pipe (impure, caches its last result per key, params and lang)
 ```
 
 `Dictionary` maps every leaf of `en` to `string` or to a plural object `{ one: string; other: string }`, so `it.ts` must have exactly the same keys. `TranslationKey` is a template-literal union of dotted paths, so `translate('shel.skipLink')` doesn't compile.
@@ -42,7 +42,7 @@ The `I18n` service (`@Service`) exposes:
 
 Interpolation replaces `{name}` with `String(value)`. The result is always plain text, bound with interpolation, never `innerHTML`. Plural objects are selected with `new Intl.PluralRules(lang).select(count)`, falling back to `other`.
 
-The pipe is pure on its inputs but has to update on language change. It reads the `lang` signal inside `transform`, and because pipes run in the template's reactive context, a language change marks the view dirty. A unit test covers this.
+The pipe has to update on language change. Reading the `lang` signal inside `transform` marks the view dirty, but a pure pipe is memoized on its arguments and would keep returning the old text (verified by the unit test during implementation). So the pipe is `pure: false` and caches its last result, recomputing only when the key, the params object or `lang` changes. Object literals passed as params in templates are memoized by Angular, so the cache holds across checks. A unit test covers the update.
 
 *Alternatives considered*: Transloco and ngx-translate (JSON + HTTP loader + TransferState for SSR; keys only checked at runtime) and `@angular/localize` (one build per locale). Rejected in exploration; see proposal.
 
@@ -121,6 +121,9 @@ A `DocumentLanguage` effect (registered in app config) reacts to `lang` and the 
 ## Risks / Trade-offs
 
 - [`ng serve` may not run custom Express middleware, so redirects would only work in the production server] → Spike task: verify that the dev server uses `reqHandler` from `server.ts`. If it doesn't, run the redirect e2e tests against `serve:ssr:calculon` after a build.
+  - *Spike finding (local)*: `ng serve` does use `reqHandler` from `server.ts`. A middleware header and a 302 came through, and with the change in place `ng serve` returns the language redirects, the 404 status from `RESPONSE_INIT` and Italian server-rendered HTML. Vite serves assets before the middleware runs. The e2e suite therefore stays on `ng e2e` (`ng serve`), in both the development and production configurations.
+  - *Not yet verified*: that a 302 and a 404 from the server survive on the App Hosting backend. It needs a deployed rollout, and deploys only run from `main`.
+- [The built server rejects with 400 every request whose `Host` isn't allowed. `security.allowedHosts` in angular.json is empty, so even `localhost` is refused when the server runs locally. This predates the change, but now `/en`, `/it` and the not-found pages all go through the Angular engine] → The `serve:ssr:calculon` script sets `NG_ALLOWED_HOSTS=localhost` (POSIX syntax, which fits the devcontainer and CI). `localhost` isn't added to angular.json, so production doesn't accept it. For production, nothing is set on purpose. For Angular v22, Firebase's App Hosting FAQ says only that the first build on a new backend can return 400 and a second build fixes it, which suggests App Hosting supplies the allowed host itself. Setting `NG_ALLOWED_HOSTS` in apphosting.yaml could override that. Verify on the first rollout, together with the 302 and 404 check above.
 - [On App Hosting, a CDN layer could cache the 302 from `/`] → `Vary: Accept-Language, Cookie` plus `Cache-Control: private, no-store` on redirects. Verify on the deployed backend.
 - [The pipe not updating on language change, or a hydration mismatch from the async `it` load] → Unit test for the pipe's reactivity; e2e test checking the console for hydration warnings on `/it`.
 - [Dictionaries grow in one file per language] → Split by feature later (`dictionaries/en/catalog.ts`) composed into one object; types don't change.

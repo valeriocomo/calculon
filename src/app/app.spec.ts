@@ -1,24 +1,41 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
+import { DICTIONARY_LOADERS, I18n } from './i18n/i18n';
+import { it as itDictionary } from './i18n/dictionaries/it';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [
+        provideRouter(routes),
+        { provide: DICTIONARY_LOADERS, useValue: { it: () => Promise.resolve(itDictionary) } },
+      ],
+    });
   });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, calculon');
+  it.each([
+    ['/en', 'en', 'Calculators for everyday decisions, in plain language.'],
+    ['/it', 'it', 'Calcolatori per le decisioni di tutti i giorni, in parole semplici.'],
+  ])('renders the root page at %s', async (url, lang, intro) => {
+    const harness = await RouterTestingHarness.create(url);
+    expect(TestBed.inject(I18n).lang()).toBe(lang);
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toBe('Calculon');
+    expect(element.querySelector('p')?.textContent).toBe(intro);
+  });
+
+  it('prefixes the default language to URLs without one, keeping the query', async () => {
+    const harness = await RouterTestingHarness.create('/?x=1');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Calculon');
+    expect(TestBed.inject(Router).url).toBe('/en?x=1');
   });
 });
