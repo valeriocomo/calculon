@@ -2,7 +2,7 @@
 
 ## 1. Spike
 
-- [ ] 1.1 Verify whether `ng serve` runs the Express middleware from `src/server.ts` (add a temporary header in a middleware and check the response), and whether a 302 and a 404 status set from the server survive on the App Hosting backend; record the findings in design.md (Risks) and pick the e2e target (`ng serve` or the built `serve:ssr:calculon`) accordingly. Remove the temporary code
+- [x] 1.1 Verify whether `ng serve` runs the Express middleware from `src/server.ts` (add a temporary header in a middleware and check the response), and whether a 302 and a 404 status set from the server survive on the App Hosting backend; record the findings in design.md (Risks) and pick the e2e target (`ng serve` or the built `serve:ssr:calculon`) accordingly. Remove the temporary code
 
 ## 2. Translation core
 
