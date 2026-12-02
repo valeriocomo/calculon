@@ -5,7 +5,7 @@
 See proposal.md - Why. The app is an Angular 22 SSR app with every route prerendered (`app.routes.server.ts`: `'**'` → `RenderMode.Prerender`), styled with Tailwind v4. This change starts from the state left by its prerequisites:
 
 - `add-i18n-foundation`: server middleware that redirects unprefixed URLs to a negotiated language; the `':lang'` route (`canMatch` guard, dictionary resolver) with children `''` → `RootPage` and `'**'` → `NotFoundPage` (404); the `I18n` service (`lang` signal, `translate()`), the `t` pipe and typed `TranslationKey`s, so a key missing in either language is a compile error; a `LanguageSwitcher` component placed on `RootPage` and `NotFoundPage`.
-- `add-theming`: semantic color tokens in `@theme` (e.g. `surface`, `surface-raised`, `text`, `text-muted`, `accent`, `focus`, `border`) meeting AA in light and dark; a pre-paint script setting `html[data-theme]`; `ThemeService`; a `ThemeToggle` component (System / Light / Dark radio group).
+- `add-theming`: ten semantic color tokens in `@theme`, meeting AA in light and dark (slate + teal): `surface`, `surface-raised`, `text`, `text-muted`, `accent`, `accent-hover`, `on-accent`, `focus`, `border` (decorative only) and `border-control` (for control outlines). Also a pre-paint script setting `html[data-theme]`, a browser-only `ThemeService`, and a `ThemeToggle` component: a segmented group of three native radios with visible translated text (System / Light / Dark, about 260px wide) and a `name` input, placed on `RootPage` and `NotFoundPage`.
 
 Requirements are in `specs/app-shell`, `specs/calculator-catalog` and `specs/home-page`.
 
@@ -72,6 +72,8 @@ Layout
  +- footer
  +- <dialog> (closed)         -> [close] CatalogNav, ThemeToggle
 ```
+
+The two `ThemeToggle` instances get different `name` inputs (`theme-header`, `theme-drawer`), so their radio groups don't merge. The header has room for the toggle's roughly 260px from `lg` up, next to the wordmark and the switcher. Components use only the semantic tokens, never raw palette classes or `dark:` variants.
 
 Which placement is visible depends only on CSS (`lg` = 1024px), so the server needs no knowledge of the viewport. The hidden sidebar is `display:none` and the closed dialog isn't rendered by the browser, so only one navigation landmark is ever exposed.
 
