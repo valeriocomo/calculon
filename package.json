@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:calculon": "node dist/calculon/server/server.mjs",
+    "serve:ssr:calculon": "NG_ALLOWED_HOSTS=localhost node dist/calculon/server/server.mjs",
     "e2e": "ng e2e"
   },
   "private": true,

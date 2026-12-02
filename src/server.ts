@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { LANG_COOKIE, localizedRedirect, pickLanguage, readCookie } from './app/i18n/negotiation';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -36,14 +37,32 @@ app.use(
 );
 
 /**
+ * Redirect URLs without a lower-case language prefix (including `/`) to the
+ * best language. Placed after the static files, so assets are never redirected.
+ */
+app.use((req, res, next) => {
+  const lang = pickLanguage(
+    readCookie(req.headers.cookie, LANG_COOKIE),
+    req.headers['accept-language'],
+  );
+  const target = localizedRedirect(req.originalUrl, lang);
+  if (target === null) {
+    next();
+    return;
+  }
+  // The target depends on these headers: never share it between users.
+  res.setHeader('Vary', 'Accept-Language, Cookie');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.redirect(302, target);
+});
+
+/**
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });
 
