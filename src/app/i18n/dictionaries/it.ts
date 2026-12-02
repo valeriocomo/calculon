@@ -14,6 +14,12 @@ export const it: Dictionary = {
   languageSwitcher: {
     label: 'Lingua',
   },
+  theme: {
+    label: 'Tema',
+    system: 'Sistema',
+    light: 'Chiaro',
+    dark: 'Scuro',
+  },
   calculators: {
     count: { one: '{count} calcolatore', other: '{count} calcolatori' },
   },

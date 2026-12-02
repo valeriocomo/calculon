@@ -1,3 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/*
+ * Color theme.
+ *
+ * Components use only these semantic tokens (`bg-surface`, `text-text-muted`,
+ * `border-border-control`...), never raw palette colors, so they pass contrast
+ * in both themes without dark-specific classes.
+ *
+ * Light values live in `@theme`. Dark values are applied by `data-theme='dark'`
+ * on `<html>` (set before the first paint by the inline script in index.html)
+ * and, when scripts don't run, by the `prefers-color-scheme` fallback below.
+ * The two dark blocks MUST stay identical: `theme-tokens.spec.ts` enforces it,
+ * and also enforces the WCAG AA contrast of every token pair.
+ */
+@theme {
+  --color-surface: var(--color-white);
+  --color-surface-raised: var(--color-slate-50);
+  --color-text: var(--color-slate-900);
+  --color-text-muted: var(--color-slate-600);
+  --color-accent: var(--color-teal-700);
+  --color-accent-hover: var(--color-teal-800);
+  --color-on-accent: var(--color-white);
+  --color-focus: var(--color-teal-700);
+  --color-border: var(--color-slate-200);
+  --color-border-control: var(--color-slate-500);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-surface: var(--color-slate-950);
+  --color-surface-raised: var(--color-slate-900);
+  --color-text: var(--color-slate-100);
+  --color-text-muted: var(--color-slate-400);
+  --color-accent: var(--color-teal-300);
+  --color-accent-hover: var(--color-teal-200);
+  --color-on-accent: var(--color-slate-950);
+  --color-focus: var(--color-teal-300);
+  --color-border: var(--color-slate-800);
+  --color-border-control: var(--color-slate-400);
+}
+
+/* No-script fallback: follow the operating system. Same values as above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-surface: var(--color-slate-950);
+    --color-surface-raised: var(--color-slate-900);
+    --color-text: var(--color-slate-100);
+    --color-text-muted: var(--color-slate-400);
+    --color-accent: var(--color-teal-300);
+    --color-accent-hover: var(--color-teal-200);
+    --color-on-accent: var(--color-slate-950);
+    --color-focus: var(--color-teal-300);
+    --color-border: var(--color-slate-800);
+    --color-border-control: var(--color-slate-400);
+  }
+}
+
+/* `dark:` follows the active theme, not only the operating system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+}

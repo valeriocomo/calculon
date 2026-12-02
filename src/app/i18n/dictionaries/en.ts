@@ -17,6 +17,12 @@ export const en = {
   languageSwitcher: {
     label: 'Language',
   },
+  theme: {
+    label: 'Theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+  },
   calculators: {
     count: { one: '{count} calculator', other: '{count} calculators' },
   },

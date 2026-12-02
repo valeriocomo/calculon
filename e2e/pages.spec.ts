@@ -8,7 +8,7 @@ test.describe('Localized pages', () => {
 
     expect(html).toMatch(/<html[^>]* lang="it"/);
     expect(html).toContain('Calcolatori per le decisioni di tutti i giorni, in parole semplici.');
-    expect(html).not.toMatch(/\b(root|notFound|languageSwitcher|calculators)\.[a-zA-Z]+/);
+    expect(html).not.toMatch(/\b(root|notFound|languageSwitcher|theme|calculators)\.[a-zA-Z]+/);
     expect(html).toMatch(/<link rel="alternate" hreflang="en"[^>]* href="\/en"/);
     expect(html).toMatch(/<link rel="alternate" hreflang="it"[^>]* href="\/it"/);
     expect(html).toMatch(/<link rel="alternate" hreflang="x-default"[^>]* href="\/en"/);
