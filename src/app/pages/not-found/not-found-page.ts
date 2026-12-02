@@ -3,13 +3,17 @@ import { RouterLink } from '@angular/router';
 import { I18n } from '../../i18n/i18n';
 import { LanguageSwitcher } from '../../i18n/language-switcher';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { ThemeToggle } from '../../theme/theme-toggle';
 
 /** Shown, with HTTP status 404, for any URL under a language that matches no page. */
 @Component({
   selector: 'app-not-found-page',
-  imports: [RouterLink, LanguageSwitcher, TranslatePipe],
+  imports: [RouterLink, LanguageSwitcher, TranslatePipe, ThemeToggle],
   template: `
-    <app-language-switcher />
+    <div class="flex flex-wrap items-center justify-between gap-4 p-4">
+      <app-language-switcher />
+      <app-theme-toggle />
+    </div>
     <main>
       <h1>{{ 'notFound.title' | t }}</h1>
       <p>{{ 'notFound.message' | t }}</p>

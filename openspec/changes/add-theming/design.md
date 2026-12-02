@@ -63,7 +63,9 @@ root.dataset.theme = dark ? 'dark' : 'light'
 root.dataset.themePref = pref
 ```
 
-It runs before Angular, and `<html>` is outside `<app-root>`, so the attributes can't cause a hydration mismatch. Angular SSR keeps inline scripts from `index.html` in the prerendered output, and a task verifies this. There's no Content-Security-Policy today. If one is added, the script needs a hash, which design and tasks record as a constraint.
+It runs before Angular, and `<html>` is outside `<app-root>`, so the attributes can't cause a hydration mismatch.
+
+Critical CSS inlining (Beasties) is disabled in the production build (`optimization.styles.inlineCritical: false`). Beasties keeps only rules that match the prerendered DOM, where `<html>` has no `data-theme`. It would drop the dark overrides and the media fallback from the inlined CSS and load `styles.css` asynchronously, so a dark user would see a light first paint. With inlining off, `styles.css` is render-blocking and small, so the first paint uses the full token set. Angular SSR keeps inline scripts from `index.html` in the prerendered output, and a task verifies this. There's no Content-Security-Policy today. If one is added, the script needs a hash, which design and tasks record as a constraint.
 
 ### 3. ThemeService (browser only)
 
