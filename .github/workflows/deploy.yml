@@ -55,7 +55,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: E2E tests (Playwright)
-        run: npm run e2e -- --configuration production        
+        run: npm run e2e -- --configuration e2e
 
   deploy:
     name: Roll out to Firebase App Hosting

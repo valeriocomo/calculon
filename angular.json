@@ -53,7 +53,10 @@
               "outputHashing": "all",
               "optimization": {
                 "scripts": true,
-                "styles": { "minify": true, "inlineCritical": false },
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
                 "fonts": true
               }
             },
@@ -61,6 +64,22 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/catalog/content/entries.ts",
+                  "with": "src/testing/e2e-catalog/entries.ts"
+                },
+                {
+                  "replace": "src/app/catalog/content/routes.ts",
+                  "with": "src/testing/e2e-catalog/routes.ts"
+                },
+                {
+                  "replace": "src/app/catalog/content/texts.ts",
+                  "with": "src/testing/e2e-catalog/texts.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -73,12 +92,18 @@
             },
             "development": {
               "buildTarget": "calculon:build:development"
+            },
+            "e2e": {
+              "buildTarget": "calculon:build:production,e2e"
             }
           },
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "calculon:build:development,e2e"
+          }
         },
         "e2e": {
           "builder": "playwright-ng-schematics:playwright",
@@ -88,8 +113,12 @@
           "configurations": {
             "production": {
               "devServerTarget": "calculon:serve:production"
+            },
+            "e2e": {
+              "devServerTarget": "calculon:serve:e2e"
             }
-          }
+          },
+          "defaultConfiguration": "e2e"
         }
       }
     }

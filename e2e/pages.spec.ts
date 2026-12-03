@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { tabTo } from './shell';
 
 test.describe('Localized pages', () => {
   test('/it is delivered in Italian without JavaScript', async ({ request }) => {
@@ -8,7 +9,9 @@ test.describe('Localized pages', () => {
 
     expect(html).toMatch(/<html[^>]* lang="it"/);
     expect(html).toContain('Calcolatori per le decisioni di tutti i giorni, in parole semplici.');
-    expect(html).not.toMatch(/\b(root|notFound|languageSwitcher|theme|calculators)\.[a-zA-Z]+/);
+    expect(html).not.toMatch(
+      /\b(home|notFound|languageSwitcher|theme|calculators|shell|catalog|footer|catalogEntries)\.[a-zA-Z]+/,
+    );
     expect(html).toMatch(/<link rel="alternate" hreflang="en"[^>]* href="\/en"/);
     expect(html).toMatch(/<link rel="alternate" hreflang="it"[^>]* href="\/it"/);
     expect(html).toMatch(/<link rel="alternate" hreflang="x-default"[^>]* href="\/en"/);
@@ -43,16 +46,7 @@ test.describe('Localized pages', () => {
     await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
 
     const italiano = page.getByRole('link', { name: 'Italiano' });
-    // WebKit's default keyboard focus skips links unless Option is held.
-    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
-    for (
-      let presses = 0;
-      presses < 10 && !(await italiano.evaluate((a) => a === document.activeElement));
-      presses++
-    ) {
-      await page.keyboard.press(tab);
-    }
-    await expect(italiano).toBeFocused();
+    await tabTo(page, browserName, italiano);
     await page.keyboard.press('Enter');
 
     await expect(page).toHaveURL('/it');

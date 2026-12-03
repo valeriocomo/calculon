@@ -1,5 +1,6 @@
 import type { Browser, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { openDrawerIfPresent, tabTo } from './shell';
 
 const html = (page: Page) => page.locator('html');
 
@@ -27,6 +28,7 @@ test.describe('Theme preference', () => {
       await page.goto('/en');
       await hydrated(page);
       await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+      await openDrawerIfPresent(page);
       await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
       await expect(html(page)).toHaveCSS('color-scheme', 'dark');
     });
@@ -34,7 +36,8 @@ test.describe('Theme preference', () => {
     test('Light overrides the operating system', async ({ page }) => {
       await page.goto('/en');
       await hydrated(page);
-      await page.getByText('Light', { exact: true }).click();
+      await openDrawerIfPresent(page);
+      await page.getByText('Light', { exact: true }).filter({ visible: true }).click();
       await expect(html(page)).toHaveAttribute('data-theme', 'light');
       await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
       await expect(html(page)).toHaveCSS('color-scheme', 'light');
@@ -47,15 +50,20 @@ test.describe('Theme preference', () => {
     test('remembers Dark across reloads and languages', async ({ page }) => {
       await page.goto('/en');
       await hydrated(page);
-      await page.getByText('Dark', { exact: true }).click();
+      await openDrawerIfPresent(page);
+      await page.getByText('Dark', { exact: true }).filter({ visible: true }).click();
       await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 
       await page.reload();
+      await hydrated(page);
       await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+      await openDrawerIfPresent(page);
       await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
 
       await page.goto('/it');
+      await hydrated(page);
       await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+      await openDrawerIfPresent(page);
       await expect(page.getByRole('radio', { name: 'Scuro' })).toBeChecked();
     });
 
@@ -74,17 +82,9 @@ test.describe('Theme preference', () => {
     test('is operable with the keyboard', async ({ page, browserName }) => {
       await page.goto('/en');
       await hydrated(page);
+      await openDrawerIfPresent(page);
       const system = page.getByRole('radio', { name: 'System' });
-      // WebKit's default keyboard focus skips links and radios unless Option is held.
-      const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
-      for (
-        let presses = 0;
-        presses < 10 && !(await system.evaluate((radio) => radio === document.activeElement));
-        presses++
-      ) {
-        await page.keyboard.press(tab);
-      }
-      await expect(system).toBeFocused();
+      await tabTo(page, browserName, system);
 
       await page.keyboard.press('ArrowRight');
       await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
@@ -96,6 +96,8 @@ test.describe('Theme preference', () => {
 
   test('shows the toggle in Italian on /it', async ({ page }) => {
     await page.goto('/it');
+    await hydrated(page);
+    await openDrawerIfPresent(page);
     const group = page.getByRole('group', { name: 'Tema' });
     await expect(group).toBeVisible();
     await expect(group.getByRole('radio')).toHaveCount(3);
@@ -165,13 +167,15 @@ test.describe('Theme edge cases', () => {
 
       await page.goto('/en');
       await hydrated(page);
-      await page.getByText('Dark', { exact: true }).click();
+      await openDrawerIfPresent(page);
+      await page.getByText('Dark', { exact: true }).filter({ visible: true }).click();
       await expect(html(page)).toHaveAttribute('data-theme', 'dark');
       await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
 
       await page.reload();
       await hydrated(page);
       await expect(html(page)).toHaveAttribute('data-theme', 'light');
+      await openDrawerIfPresent(page);
       await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
       expect(problems).toEqual([]);
     });

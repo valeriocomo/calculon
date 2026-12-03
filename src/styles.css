@@ -69,4 +69,15 @@
     background-color: var(--color-surface);
     color: var(--color-text);
   }
+
+  /* One visible focus indicator for every control, AA against both surfaces. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Targets of programmatic focus (main, page heading) aren't controls. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
 }
