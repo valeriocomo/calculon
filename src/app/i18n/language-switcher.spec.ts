@@ -24,7 +24,7 @@ describe('LanguageSwitcher', () => {
     const harness = await RouterTestingHarness.create(url);
     const element = harness.routeNativeElement as HTMLElement;
     const link = (name: string) =>
-      [...element.querySelectorAll('nav a')].find(
+      [...element.querySelectorAll('app-language-switcher a')].find(
         (a) => a.textContent === name,
       ) as HTMLAnchorElement;
     return { harness, element, link };
@@ -57,7 +57,9 @@ describe('LanguageSwitcher', () => {
 
   it('has a translated navigation label', async () => {
     const { element } = await open('/it');
-    expect(element.querySelector('nav')?.getAttribute('aria-label')).toBe('Lingua');
+    expect(element.querySelector('app-language-switcher nav')?.getAttribute('aria-label')).toBe(
+      'Lingua',
+    );
   });
 
   it('saves the choice and switches language on click', async () => {

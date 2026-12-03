@@ -25,17 +25,18 @@ describe('App', () => {
   it.each([
     ['/en', 'en', 'Calculators for everyday decisions, in plain language.'],
     ['/it', 'it', 'Calcolatori per le decisioni di tutti i giorni, in parole semplici.'],
-  ])('renders the root page at %s', async (url, lang, intro) => {
+  ])('renders the home page inside the shell at %s', async (url, lang, intro) => {
     const harness = await RouterTestingHarness.create(url);
     expect(TestBed.inject(I18n).lang()).toBe(lang);
-    const element = harness.routeNativeElement as HTMLElement;
-    expect(element.querySelector('h1')?.textContent).toBe('Calculon');
-    expect(element.querySelector('p')?.textContent).toBe(intro);
+    const main = (harness.routeNativeElement as HTMLElement).querySelector('main')!;
+    expect(main.querySelectorAll('h1')).toHaveLength(1);
+    expect(main.querySelector('h1')?.textContent).toBe('Calculon');
+    expect(main.querySelector('h1 + p')?.textContent).toBe(intro);
   });
 
   it('prefixes the default language to URLs without one, keeping the query', async () => {
     const harness = await RouterTestingHarness.create('/?x=1');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Calculon');
+    expect(harness.routeNativeElement?.querySelector('main h1')?.textContent).toBe('Calculon');
     expect(TestBed.inject(Router).url).toBe('/en?x=1');
   });
 });

@@ -71,7 +71,7 @@ describe('I18n', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await service().use('it');
     expect(service().translate('notFound.title')).toBe('Page not found');
-    expect(service().translate('root.intro')).toBe(itDictionary.root.intro);
+    expect(service().translate('home.intro')).toBe(itDictionary.home.intro);
   });
 
   it('falls back to the key when no language has it, and warns in dev mode', () => {

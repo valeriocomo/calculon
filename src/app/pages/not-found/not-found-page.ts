@@ -1,26 +1,20 @@
 import { Component, inject, RESPONSE_INIT } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../i18n/i18n';
-import { LanguageSwitcher } from '../../i18n/language-switcher';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { ThemeToggle } from '../../theme/theme-toggle';
 
 /** Shown, with HTTP status 404, for any URL under a language that matches no page. */
 @Component({
   selector: 'app-not-found-page',
-  imports: [RouterLink, LanguageSwitcher, TranslatePipe, ThemeToggle],
+  imports: [RouterLink, TranslatePipe],
   template: `
-    <div class="flex flex-wrap items-center justify-between gap-4 p-4">
-      <app-language-switcher />
-      <app-theme-toggle />
-    </div>
-    <main>
-      <h1>{{ 'notFound.title' | t }}</h1>
-      <p>{{ 'notFound.message' | t }}</p>
-      <p>
-        <a [routerLink]="['/', lang()]">{{ 'notFound.homeLink' | t }}</a>
-      </p>
-    </main>
+    <h1 class="text-3xl font-bold">{{ 'notFound.title' | t }}</h1>
+    <p class="mt-4">{{ 'notFound.message' | t }}</p>
+    <p class="mt-4">
+      <a class="text-accent underline hover:text-accent-hover" [routerLink]="['/', lang()]">{{
+        'notFound.homeLink' | t
+      }}</a>
+    </p>
   `,
 })
 export class NotFoundPage {

@@ -1,3 +1,4 @@
+import { catalogTextsEn } from '../../catalog/content/texts';
 import type { DictionaryShape } from '../keys';
 
 /**
@@ -5,7 +6,7 @@ import type { DictionaryShape } from '../keys';
  * shape exactly (see `Dictionary`).
  */
 export const en = {
-  root: {
+  home: {
     title: 'Calculon',
     intro: 'Calculators for everyday decisions, in plain language.',
   },
@@ -26,6 +27,20 @@ export const en = {
   calculators: {
     count: { one: '{count} calculator', other: '{count} calculators' },
   },
+  shell: {
+    skipLink: 'Skip to content',
+    menu: 'Menu',
+    closeMenu: 'Close menu',
+  },
+  catalog: {
+    label: 'Calculators',
+    empty: 'No calculators are available yet.',
+  },
+  footer: {
+    copyright: '© 2026 Calculon - All my circuits',
+    source: 'Source code on GitHub',
+  },
+  catalogEntries: catalogTextsEn,
 } as const;
 
 export type Dictionary = DictionaryShape<typeof en>;
