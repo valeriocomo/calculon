@@ -113,7 +113,7 @@ While open, the drawer SHALL keep keyboard focus inside itself and SHALL close w
 - **THEN** the menu button has an accessible name in the current language and reports the drawer's expanded state as `true` while open and `false` while closed
 
 ### Requirement: Focus after in-app navigation
-After every navigation inside the app, focus SHALL move to the new page's main heading (`h1`), or to `main` when the page has no `h1`. The initial page load SHALL NOT move focus.
+After every navigation inside the app, focus SHALL move to the new page's main heading (`h1`), or to `main` when the page has no `h1`. The initial page load SHALL NOT move focus. A navigation that changes only the query string or fragment of the current path SHALL NOT move focus.
 
 #### Scenario: Focus moves to the heading after navigation
 - **GIVEN** the user is on `/en` and a calculator page exists
@@ -123,6 +123,11 @@ After every navigation inside the app, focus SHALL move to the new page's main h
 #### Scenario: No focus move on first load
 - **WHEN** the user loads `/en` directly
 - **THEN** focus is on the document body and the first Tab reaches the skip link
+
+#### Scenario: Query-only navigation keeps focus
+- **GIVEN** the user is on `/en/finance/mortgage` with focus in the amount field
+- **WHEN** typing in the field updates the URL to `/en/finance/mortgage?amount=100000`
+- **THEN** focus stays in the amount field, with the caret where it was
 
 ### Requirement: Translated document title
 Every page SHALL set the document title to `<Page title> - Calculon`, with the page title translated in the current language; the home page title SHALL be just `Calculon`. The title SHALL update when the language changes.
