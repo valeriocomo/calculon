@@ -25,7 +25,7 @@ test.describe('Calculator catalog', () => {
 
       await expect(page).toHaveURL('/en/finance/mortgage');
       await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
-        'Mortgage',
+        'Mortgage calculator',
       );
     });
 

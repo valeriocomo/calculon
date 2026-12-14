@@ -24,6 +24,7 @@
   --color-focus: var(--color-teal-700);
   --color-border: var(--color-slate-200);
   --color-border-control: var(--color-slate-500);
+  --color-error: var(--color-red-700);
 }
 
 :root {
@@ -42,6 +43,7 @@
   --color-focus: var(--color-teal-300);
   --color-border: var(--color-slate-800);
   --color-border-control: var(--color-slate-400);
+  --color-error: var(--color-red-300);
 }
 
 /* No-script fallback: follow the operating system. Same values as above. */
@@ -58,6 +60,7 @@
     --color-focus: var(--color-teal-300);
     --color-border: var(--color-slate-800);
     --color-border-control: var(--color-slate-400);
+    --color-error: var(--color-red-300);
   }
 }
 
