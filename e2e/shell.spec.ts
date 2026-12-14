@@ -71,15 +71,15 @@ test.describe('Layout shell', () => {
     await page.goto('/en');
     await expect(page).toHaveTitle('Calculon');
     await page.goto('/en/finance/mortgage');
-    await expect(page).toHaveTitle('Mortgage - Calculon');
+    await expect(page).toHaveTitle('Mortgage calculator - Calculon');
     await page.goto('/it/finance/mortgage');
-    await expect(page).toHaveTitle('Mutuo - Calculon');
+    await expect(page).toHaveTitle('Calcolatore mutuo - Calculon');
     await page.goto('/it/does-not-exist');
     await expect(page).toHaveTitle('Pagina non trovata - Calculon');
 
     // Already right in the server-rendered HTML.
     expect(await (await request.get('/it/finance/mortgage')).text()).toContain(
-      '<title>Mutuo - Calculon</title>',
+      '<title>Calcolatore mutuo - Calculon</title>',
     );
   });
 
@@ -88,7 +88,7 @@ test.describe('Layout shell', () => {
     await hydrated(page);
     await page.getByRole('link', { name: 'Italiano' }).click();
     await expect(page).toHaveURL('/it/finance/mortgage');
-    await expect(page).toHaveTitle('Mutuo - Calculon');
+    await expect(page).toHaveTitle('Calcolatore mutuo - Calculon');
   });
 
   test.describe('at 1280px', () => {
@@ -119,7 +119,7 @@ test.describe('Layout shell', () => {
       await catalogNav(page).getByRole('link', { name: 'Mortgage' }).click();
 
       await expect(page).toHaveURL('/en/finance/mortgage');
-      await expect(heading(page)).toHaveText('Mortgage');
+      await expect(heading(page)).toHaveText('Mortgage calculator');
       await expect(heading(page)).toBeFocused();
       await expect(page.locator('header')).toHaveAttribute('data-marker', 'kept');
       await expect(page.locator('footer')).toHaveAttribute('data-marker', 'kept');
@@ -196,7 +196,7 @@ test.describe('Layout shell', () => {
 
       await expect(page).toHaveURL('/en/finance/mortgage');
       await expect(drawer(page)).toBeHidden();
-      await expect(heading(page)).toHaveText('Mortgage');
+      await expect(heading(page)).toHaveText('Mortgage calculator');
       await expect(heading(page)).toBeFocused();
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
     });

@@ -17,6 +17,12 @@ class NoHeadingPage {}
 @Component({ template: `<h1>With heading</h1>` })
 class HeadingPage {}
 
+@Component({
+  template: `<h1>Form</h1>
+    <input aria-label="Amount" />`,
+})
+class FormPage {}
+
 /*
  * Uses the app routes with the e2e fixture catalog (the `test` target builds
  * with the `e2e` configuration).
@@ -122,7 +128,7 @@ describe('Layout', () => {
       const layout = element.querySelector('app-layout');
       await harness.navigateByUrl('/en/finance/mortgage');
       expect(element.querySelector('app-layout')).toBe(layout);
-      expect(element.querySelector('main h1')?.textContent).toBe('Mortgage');
+      expect(element.querySelector('main h1')?.textContent).toBe('Mortgage calculator');
     });
   });
 
@@ -208,7 +214,7 @@ describe('Layout', () => {
       await harness.navigateByUrl('/en/finance/mortgage');
       await harness.fixture.whenStable();
       const h1 = main.querySelector('h1')!;
-      expect(h1.textContent).toBe('Mortgage');
+      expect(h1.textContent).toBe('Mortgage calculator');
       expect(document.activeElement).toBe(h1);
       expect(h1.getAttribute('tabindex')).toBe('-1');
     });
@@ -239,6 +245,53 @@ describe('Layout', () => {
       await harness.navigateByUrl('/en/no-heading');
       await harness.fixture.whenStable();
       expect(document.activeElement).toBe(main);
+    });
+
+    describe('when only the query string or fragment changes', () => {
+      const formRoutes: Routes = [
+        {
+          path: ':lang',
+          component: Layout,
+          children: [
+            { path: 'form', component: FormPage },
+            { path: 'other', component: HeadingPage },
+          ],
+        },
+      ];
+
+      it('keeps focus where it was', async () => {
+        setup(formRoutes);
+        const { harness, main } = await open('/en/form');
+        const input = main.querySelector('input')!;
+        input.focus();
+
+        await harness.navigateByUrl('/en/form?amount=100000');
+        await harness.fixture.whenStable();
+        expect(document.activeElement).toBe(input);
+
+        await harness.navigateByUrl('/en/form?amount=100000&rate=3#results');
+        await harness.fixture.whenStable();
+        expect(document.activeElement).toBe(input);
+      });
+
+      it('still focuses the h1 when the path changes afterwards', async () => {
+        setup(formRoutes);
+        const { harness, main } = await open('/en/form?amount=1');
+        main.querySelector('input')!.focus();
+        await harness.navigateByUrl('/en/form?amount=2');
+        await harness.navigateByUrl('/en/other?amount=2');
+        await harness.fixture.whenStable();
+        expect(document.activeElement).toBe(main.querySelector('h1'));
+      });
+
+      it('still moves focus on a language switch', async () => {
+        setup(formRoutes);
+        const { harness, main } = await open('/en/form?amount=1');
+        main.querySelector('input')!.focus();
+        await harness.navigateByUrl('/it/form?amount=1');
+        await harness.fixture.whenStable();
+        expect(document.activeElement).toBe(main.querySelector('h1'));
+      });
     });
   });
 });

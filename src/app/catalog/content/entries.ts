@@ -6,4 +6,12 @@ import type { CatalogCategory } from '../catalog.model';
  *
  * E2E builds replace this file with fixtures (see `angular.json`).
  */
-export const CATALOG_ENTRIES: readonly CatalogCategory[] = [];
+export const CATALOG_ENTRIES: readonly CatalogCategory[] = [
+  {
+    id: 'finance',
+    labelKey: 'catalogEntries.finance.label',
+    calculators: [
+      { id: 'mortgage', labelKey: 'catalogEntries.finance.mortgage', path: 'finance/mortgage' },
+    ],
+  },
+];

@@ -124,7 +124,7 @@ const SURFACES = ['surface', 'surface-raised'];
 
 /** [foreground, background, minimum ratio] from the "Accessible palette" requirement. */
 const PAIRS: readonly (readonly [string, string, number])[] = [
-  ...['text', 'text-muted', 'accent', 'accent-hover'].flatMap((fg) =>
+  ...['text', 'text-muted', 'accent', 'accent-hover', 'error'].flatMap((fg) =>
     SURFACES.map((bg) => [fg, bg, 4.5] as const),
   ),
   ['on-accent', 'accent', 4.5],
@@ -143,6 +143,7 @@ const TOKENS = [
   'focus',
   'border',
   'border-control',
+  'error',
 ];
 
 describe('color tokens', () => {
